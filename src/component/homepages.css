@@ -1,0 +1,122 @@
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+body {
+    overflow: hidden;
+}
+
+/* MAIN HOMEPAGE */
+.homepage {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background-color: #F8F1E7;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 15px 20px;
+    overflow-x: hidden;
+    overflow-y: auto; /* small screens scroll instead of clipping bottom buttons */
+    text-align: center;
+}
+
+/* HEADER */
+.homepage .headers {
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.homepage .headers img {
+    width: clamp(90px, 12vh, 150px);
+    height: auto;
+    margin-bottom: 10px;
+}
+
+.homepage .line {
+    width: 99%;
+    border: none;
+    height: 3px;
+    background-color: #49352B;
+    margin: 10px auto 15px;
+}
+
+.homepage h1 {
+    font-size: clamp(22px, 4vh, 36px);
+    margin: 0 0 15px;
+}
+
+.homepage h2 {
+    font-size: clamp(16px, 3.5vh, 30px);
+    color: #49352B;
+    font-weight: normal;
+    line-height: 1.2;
+    margin: 0;
+}
+
+/* MAIN COFFEE PRODUCT */
+.main-products {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow: hidden;
+}
+
+.main-products img {
+    height: 100%;
+    width: auto;
+    max-width: 95%;
+    object-fit: contain;
+    display: block;
+}
+
+/* ORDER BUTTON */
+.button-container {
+    width: 100%;
+    flex-shrink: 0;
+    padding: 10px 0;
+}
+
+.button-container .order-now-button {
+    background-color: #D46911;
+    border: none;
+    color: white;
+
+    padding: 12px 20px;
+    font-size: 20px;
+    cursor: pointer;
+    border-radius: 5px;
+
+    width: 85%;
+}
+
+.button-container .order-now-button:hover { background-color: #B85A0D; }
+.button-container .order-now-button:active { background-color: #A94F0C; }
+
+/* FOOTER */
+.footer {
+    width: 100%;
+    flex-shrink: 0;
+    margin-top: 0;
+    padding: 5px 0;
+
+    font-size: 14px;
+}
