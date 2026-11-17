@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./login.css";
-import { save } from "./storage.js";
+import { save, loadUsers, hashPassword, signUp } from "./storage.js";
 import gradIcon from "../assets/figma/icons/icons8-graduation-50.png";
 
 
@@ -23,24 +23,77 @@ function Keypad({ setValue }) {
     );
 }
 
+function SignUp({ onSignedUp, onBack }) {
+    const [form, setForm] = useState({ id: "", name: "", password: "", confirm: "" });
+    const field = (key) => ({
+        value: form[key],
+        onChange: (e) => setForm({ ...form, [key]: e.target.value }),
+        required: true,
+    });
+
+    const handleSignUp = async (e) => {
+        e.preventDefault();
+        try {
+            const error = await signUp(form);
+            if (error) alert(error);
+            else onSignedUp({ type: "CTU Student", id: form.id.trim(), name: form.name.trim() });
+        } catch (err) {
+            alert(err.message);
+        }
+    };
+
+    return (
+        <div className="login-container">
+            <form className="login-panel" onSubmit={handleSignUp}>
+                <div className="login-header">
+                    <div className="cap-icon"><img src={gradIcon} alt="" className="ico" /></div>
+                    <h2>Create an Account</h2>
+                </div>
+
+                <label>Student/Staff ID Number<input inputMode="numeric" autoComplete="username" {...field("id")} /></label>
+                <label>Name<input autoComplete="name" {...field("name")} /></label>
+                <label>Password<input type="password" autoComplete="new-password" {...field("password")} /></label>
+                <label>Confirm Password<input type="password" autoComplete="new-password" {...field("confirm")} /></label>
+
+                <button type="submit" className="login-button">SIGN UP</button>
+                <button type="button" className="login-back" onClick={onBack}>← BACK TO LOG IN</button>
+            </form>
+        </div>
+    );
+}
+
 function Login({ onLoginSuccess, onBack }) {
     const [idNumber, setIdNumber] = useState("");
+    const [password, setPassword] = useState("");
+    const [signingUp, setSigningUp] = useState(false);
 
     const finish = (user) => {
         save("user", user);
-        sessionStorage.setItem("userID", user.id); // kept for existing consumers
         onLoginSuccess();
     };
 
-    const handleStudentLogin = (e) => {
+    const handleStudentLogin = async (e) => {
         e.preventDefault();
 
         if (!idNumber.trim()) {
             alert("Please enter your Student/Staff ID Number.");
             return;
         }
-        finish({ type: "CTU Student", id: idNumber, name: "" });
+        // Unregistered IDs keep the original ID-only login; registered ones must match their password.
+        const account = loadUsers()[idNumber];
+        try {
+            if (account && (await hashPassword(password, account.salt)) !== account.hash) {
+                alert("Wrong password for this ID Number.");
+                return;
+            }
+        } catch (err) {
+            alert(err.message);
+            return;
+        }
+        finish({ type: "CTU Student", id: idNumber, name: account?.name ?? "" });
     };
+
+    if (signingUp) return <SignUp onSignedUp={finish} onBack={() => setSigningUp(false)} />;
 
     return (
         <div className="login-container">
@@ -61,7 +114,13 @@ function Login({ onLoginSuccess, onBack }) {
 
                 <Keypad setValue={setIdNumber} />
 
+                <label>
+                    Password (only if you signed up)
+                    <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                </label>
+
                 <button type="submit" className="login-button">LOG IN</button>
+                <button type="button" className="login-back" onClick={() => setSigningUp(true)}>NEW HERE? SIGN UP</button>
                 <button type="button" className="login-back" onClick={onBack}>← BACK</button>
             </form>
 

@@ -14,7 +14,8 @@ import { load, remove } from "./storage.js";
 const FULL_SCREENS = ["order", "checkout", "wallet"];
 
 function Homepage() {
-    const [currentScreen, setCurrentScreen] = useState("home");
+    // A saved login session resumes on reload.
+    const [currentScreen, setCurrentScreen] = useState(() => (load("user", null) ? "order" : "home"));
 
     return (
         <div className="homepage">
@@ -60,7 +61,7 @@ function Homepage() {
 
                 <Checkout
                     cart={load("cart", [])}
-                    onCancel={() => { remove("cart"); setCurrentScreen("home"); }}
+                    onCancel={() => { remove("cart"); remove("user"); setCurrentScreen("home"); }}
                     onBack={() => setCurrentScreen("order")}
                     onNewOrder={() => setCurrentScreen("order")}
                 />

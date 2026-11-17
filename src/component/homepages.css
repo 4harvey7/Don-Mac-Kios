@@ -120,3 +120,19 @@ body {
 
     font-size: 14px;
 }
+
+/* PHONES */
+@media (max-width: 480px) {
+    .homepage { padding: 10px 12px; }
+    .button-container .order-now-button { width: 100%; }
+}
+
+/* LANDSCAPE PHONES: short screens get a compact header and a scrolling page */
+@media (orientation: landscape) and (max-height: 500px) {
+    .homepage { padding: 8px 16px; }
+    .homepage .headers img { width: 56px; margin-bottom: 0; }
+    .homepage .line { margin: 4px auto 8px; }
+    .homepage h1 { font-size: 20px; margin-bottom: 4px; }
+    .homepage h2 { font-size: 14px; }
+    .main-products { flex: none; height: 55dvh; }
+}

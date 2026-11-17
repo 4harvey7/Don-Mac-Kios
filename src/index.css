@@ -18,3 +18,17 @@ body {
     overflow: hidden;
     font-family: Arial, sans-serif;
 }
+
+/* Touch-friendly tap targets on every screen size (min-* wins over fixed width/height) */
+button,
+input {
+    min-height: 44px;
+}
+
+button {
+    min-width: 44px;
+}
+
+img {
+    max-width: 100%;
+}

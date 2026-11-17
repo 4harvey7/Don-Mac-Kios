@@ -112,3 +112,9 @@
 }
 
 .login-back:hover { background-color: #F3DDC8; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .login-container { margin: 10px auto; padding: 16px; }
+    .keypad { gap: 8px; }
+    .keypad button { height: 44px; font-size: 20px; }
+}

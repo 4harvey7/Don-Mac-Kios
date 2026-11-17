@@ -985,3 +985,129 @@
     width: 1em;
     height: 1em;
 }
+
+/* =================================
+   LANDSCAPE PHONES (short screens)
+================================= */
+
+@media (orientation: landscape) and (max-height: 500px) {
+
+    /* let the homepage wrapper scroll instead of squeezing everything into ~400px */
+    .order-page {
+        height: auto;
+        flex-shrink: 0;
+        overflow: visible;
+        padding: 8px 2%;
+    }
+
+    .order-header {
+        height: 64px;
+        padding: 0 8px;
+        border-bottom-width: 4px;
+    }
+
+    .brand img {
+        width: 50px;
+        height: 50px;
+    }
+
+    .brand h1 {
+        font-size: 20px;
+    }
+
+    .wallet {
+        font-size: 14px;
+    }
+
+    .wallet-icon {
+        width: 44px;
+        height: 44px;
+        border-width: 2px;
+        font-size: 24px;
+    }
+
+    .order-content {
+        padding-top: 10px;
+    }
+
+    .category-sidebar {
+        gap: 12px;
+        padding: 8px 4px;
+    }
+
+    .category-button {
+        font-size: 14px;
+    }
+
+    .category-icon {
+        font-size: 30px;
+    }
+
+    .product-section {
+        padding: 0 10px;
+    }
+
+    .product-grid {
+        grid-auto-rows: 190px;
+        gap: 12px;
+        overflow: visible;
+    }
+
+    .product-card {
+        min-height: 190px;
+        border-radius: 18px;
+    }
+
+    .product-image {
+        height: 100px;
+    }
+
+    .product-card h3 {
+        font-size: 15px;
+    }
+
+    .product-card p {
+        font-size: 18px;
+    }
+
+    .cart-section {
+        padding-left: 8px;
+    }
+
+    .search-input {
+        height: 44px;
+        font-size: 16px;
+    }
+
+    .cart-receipt > h2 {
+        font-size: 22px;
+        margin-top: 0;
+    }
+
+    .item-count,
+    .cart-summary p {
+        font-size: 16px;
+    }
+
+    .cart-summary h2 {
+        font-size: 20px;
+    }
+
+    .checkout-button,
+    .cancel-button {
+        min-height: 50px;
+        font-size: 17px;
+    }
+
+    .customization-modal {
+        padding: 15px 20px;
+    }
+
+    .modal-product-image {
+        height: 70px;
+    }
+
+    .confirmation-image {
+        height: 80px;
+    }
+}
