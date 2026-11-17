@@ -41,12 +41,21 @@ export const hashPassword = async (password, salt) => {
 // Registered accounts: { [id]: { name, salt, hash } }.
 export const loadUsers = () => load("users", {});
 
+// Returns the account ({ name }) when ID and password match, else null (same result for unknown ID and wrong password).
+export const verifyLogin = async (id, password) => {
+    id = id.trim();
+    const users = loadUsers();
+    const account = Object.hasOwn(users, id) ? users[id] : null;
+    if (!account || !password) return null;
+    return (await hashPassword(password, account.salt)) === account.hash ? account : null;
+};
+
 // Returns an error message, or null once the account is stored.
 export const signUp = async ({ id, name, password, confirm }) => {
     id = id.trim();
     name = name.trim();
     if (!id || !name || !password || !confirm) return "Please fill in all fields.";
-    if (!/^\d+$/.test(id)) return "ID number must contain digits only."; // login keypad can only type digits
+    if (!/^\d+$/.test(id)) return "ID number must contain digits only.";
     if (password !== confirm) return "Passwords do not match.";
     const users = loadUsers();
     if (Object.hasOwn(users, id)) return "That ID number is already registered.";

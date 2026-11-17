@@ -10,7 +10,7 @@ globalThis.localStorage = {
     removeItem: (k) => mem.delete(k),
 };
 
-const { load, save, signUp, loadUsers, hashPassword } = await import("./storage.js");
+const { load, save, signUp, loadUsers, hashPassword, verifyLogin } = await import("./storage.js");
 
 test("load survives corrupted JSON and wrong shapes", () => {
     mem.set("cart", "{not json");
@@ -37,4 +37,13 @@ test("signUp validates, rejects duplicates and never stores the plain password",
     assert.ok(!mem.get("users").includes("secret"));
     assert.equal(await hashPassword("secret", user.salt), user.hash);
     assert.notEqual(await hashPassword("wrong", user.salt), user.hash);
+});
+
+test("verifyLogin needs the right ID and password", async () => {
+    mem.clear();
+    await signUp({ id: "7", name: "Bo", password: "pw", confirm: "pw" });
+    assert.equal((await verifyLogin(" 7 ", "pw")).name, "Bo");
+    assert.equal(await verifyLogin("7", "bad"), null);
+    assert.equal(await verifyLogin("7", ""), null);
+    assert.equal(await verifyLogin("8", "pw"), null);
 });
