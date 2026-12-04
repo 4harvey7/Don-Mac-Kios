@@ -7,7 +7,7 @@ function FirstScreen({onOrderNow}) {
                 <img src={coffeeImage} alt="Coffee" />
             </div>
             <div className="button-container">
-                <button className="order-now-button" onClick={onOrderNow}>
+                <button id="btn-order-now" className="order-now-button" onClick={onOrderNow}>
                     Order Now
                 </button>
             </div>

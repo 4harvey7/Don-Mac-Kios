@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import "./mainorder.css";
 import donmacLogo from "../../assets/donmac/images-removebg-preview 1.png";
-import { load, save, remove } from "../storage.js";
+import { load, save, remove, slug } from "../storage.js";
 import darkoPhoto from "../../assets/figma/donmac-iced-don-darko-cutout.png";
 import macchiatoPhoto from "../../assets/figma/donmac-iced-caramel-macchiato-cutout.png";
 import iceCoffeeIcon from "../../assets/figma/icons/icons8-ice-coffee-96.png";
@@ -278,6 +278,7 @@ function MainOrder({ onCheckout, onWallet }) {
                         <p>{confirmation.message}</p>
 
                         <button
+                            id="btn-confirmation-ok"
                             className="confirmation-button"
                             onClick={() => setConfirmation(null)}
                         >
@@ -294,7 +295,7 @@ function MainOrder({ onCheckout, onWallet }) {
                     <h1>DON MACCHIATOS</h1>
                 </div>
 
-                <button className="wallet" onClick={onWallet}>
+                <button id="btn-wallet" className="wallet" onClick={onWallet}>
                     <span className="wallet-icon">₱</span>
                     <span>Wallet &<br />Reward</span>
                 </button>
@@ -308,6 +309,7 @@ function MainOrder({ onCheckout, onWallet }) {
                     {categories.map((category) => (
                         <button
                             key={category.name}
+                            id={`btn-category-${slug(category.name)}`}
                             className={`category-button ${
                                 selectedCategory === category.name ? "active" : ""
                             }`}
@@ -327,6 +329,7 @@ function MainOrder({ onCheckout, onWallet }) {
 
                     <div className="product-navigation">
                         <button
+                            id="btn-page-prev"
                             onClick={() =>
                                 setPage((previous) => Math.max(0, previous - 1))
                             }
@@ -336,6 +339,7 @@ function MainOrder({ onCheckout, onWallet }) {
                         </button>
 
                         <button
+                            id="btn-page-next"
                             onClick={() =>
                                 setPage((previous) =>
                                     Math.min(
@@ -358,6 +362,7 @@ function MainOrder({ onCheckout, onWallet }) {
                                 <button
                                     className="product-card"
                                     key={product.id}
+                                    id={`btn-product-${product.id}`}
                                     onClick={() => handleProductClick(product)}
                                 >
                                     <span className="product-image">
@@ -383,6 +388,7 @@ function MainOrder({ onCheckout, onWallet }) {
 
                     <div className="search-box">
                         <input
+                            id="input-search"
                             className="search-input"
                             type="text"
                             placeholder="⌕ Search"
@@ -395,6 +401,7 @@ function MainOrder({ onCheckout, onWallet }) {
                         {searchTerm && (
                             <button
                                 type="button"
+                                id="btn-search-clear"
                                 className="search-clear"
                                 aria-label="Clear search"
                                 onClick={() => { setSearchTerm(""); setPage(0); }}
@@ -450,6 +457,7 @@ function MainOrder({ onCheckout, onWallet }) {
                                             <div className="quantity-controls">
 
                                                 <button
+                                                    id={`btn-cart-add-${item.cartKey}`}
                                                     aria-label={`Add one ${item.name}`}
                                                     onClick={() =>
                                                         changeQuantity(item.cartKey, 1)
@@ -461,6 +469,7 @@ function MainOrder({ onCheckout, onWallet }) {
                                                 <strong>{item.quantity}</strong>
 
                                                 <button
+                                                    id={`btn-cart-remove-${item.cartKey}`}
                                                     aria-label={item.quantity === 1 ? `Remove ${item.name}` : `Remove one ${item.name}`}
                                                     onClick={() =>
                                                         changeQuantity(item.cartKey, -1)
@@ -496,6 +505,7 @@ function MainOrder({ onCheckout, onWallet }) {
                     </div>
 
                     <button
+                        id="btn-checkout"
                         className="checkout-button"
                         disabled={cart.length === 0}
                         onClick={onCheckout}
@@ -504,6 +514,7 @@ function MainOrder({ onCheckout, onWallet }) {
                     </button>
 
                     <button
+                        id="btn-cancel-order"
                         className="cancel-button"
                         disabled={cart.length === 0}
                         onClick={handleCancelOrder}
@@ -546,6 +557,7 @@ function MainOrder({ onCheckout, onWallet }) {
                             {["Small", "Medium", "Large"].map((size) => (
                                 <button
                                     key={size}
+                                    id={`btn-size-${slug(size)}`}
                                     className={
                                         selectedSize === size
                                             ? "size-button active"
@@ -573,6 +585,7 @@ function MainOrder({ onCheckout, onWallet }) {
                         <div className="quantity-controls modal-quantity">
 
                             <button
+                                id="btn-qty-minus"
                                 onClick={() =>
                                     setModalQuantity((previous) =>
                                         Math.max(1, previous - 1)
@@ -585,6 +598,7 @@ function MainOrder({ onCheckout, onWallet }) {
                             <strong>{modalQuantity}</strong>
 
                             <button
+                                id="btn-qty-plus"
                                 onClick={() =>
                                     setModalQuantity((previous) => previous + 1)
                                 }
@@ -601,6 +615,7 @@ function MainOrder({ onCheckout, onWallet }) {
                         </h3>
 
                         <button
+                            id="btn-add-to-order"
                             className="checkout-button"
                             onClick={handleAddToOrder}
                         >
@@ -608,6 +623,7 @@ function MainOrder({ onCheckout, onWallet }) {
                         </button>
 
                         <button
+                            id="btn-modal-cancel"
                             className="cancel-button"
                             onClick={() => setSelectedProduct(null)}
                         >

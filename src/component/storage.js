@@ -38,10 +38,10 @@ export const hashPassword = async (password, salt) => {
     return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + password)));
 };
 
-// Registered accounts: { [id]: { name, salt, hash } }.
+// Registered accounts: { [id]: { salt, hash } } (older accounts may also have a name).
 export const loadUsers = () => load("users", {});
 
-// Returns the account ({ name }) when ID and password match, else null (same result for unknown ID and wrong password).
+// Returns the account when student number and password match, else null (same result for unknown student number and wrong password).
 export const verifyLogin = async (id, password) => {
     id = id.trim();
     const users = loadUsers();
@@ -51,16 +51,15 @@ export const verifyLogin = async (id, password) => {
 };
 
 // Returns an error message, or null once the account is stored.
-export const signUp = async ({ id, name, password, confirm }) => {
+export const signUp = async ({ id, password, confirm }) => {
     id = id.trim();
-    name = name.trim();
-    if (!id || !name || !password || !confirm) return "Please fill in all fields.";
-    if (!/^\d+$/.test(id)) return "ID number must contain digits only.";
+    if (!id || !password || !confirm) return "Please fill in all fields.";
+    if (!/^\d+$/.test(id)) return "Student number must contain digits only.";
     if (password !== confirm) return "Passwords do not match.";
     const users = loadUsers();
-    if (Object.hasOwn(users, id)) return "That ID number is already registered.";
+    if (Object.hasOwn(users, id)) return "That student number is already registered.";
     const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-    users[id] = { name, salt, hash: await hashPassword(password, salt) };
+    users[id] = { salt, hash: await hashPassword(password, salt) };
     return save("users", users) ? null : "Could not save your account on this device.";
 };
 
@@ -72,6 +71,9 @@ export const REWARDS = [
     { name: "Free Iced Coffee", pts: 100, cat: "Iced Coffee" },
     { name: "₱20 Off", pts: 80, off: 20 },
 ];
+
+// "₱20 Off" -> "20-off": stable element ids for the Selenium tests (scripts/tests).
+export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // Discount for a reward on a cart; 0 means not applicable. Cart items carry their product's category.
 export const rewardDiscount = (r, cart, subtotal) => {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./checkout.css";
 import donmacLogo from "../assets/donmac/images-removebg-preview 1.png";
-import { load, DEFAULT_WALLET, REWARDS } from "./storage.js";
+import { load, slug, DEFAULT_WALLET, REWARDS } from "./storage.js";
 import TopUp from "./topup.jsx";
 import coffeeIcon from "../assets/figma/icons/icons8-coffee-64.png";
 
@@ -34,12 +34,12 @@ function Wallet({ onBack }) {
             <header className="co-header">
                 <img src={donmacLogo} alt="Don Macchiatos Logo" />
                 <h1>DON MACCHIATOS</h1>
-                <button className="co-secondary co-back" onClick={onBack}>←-Back to Menu</button>
+                <button id="btn-wallet-back" className="co-secondary co-back" onClick={onBack}>←-Back to Menu</button>
             </header>
 
             <div className="wl-body">
                 <div className="wl-top">
-                    <h2>Hi{user?.name ? `, ${user.name}` : ""}!</h2>
+                    <h2>Hi{(user?.name || user?.id) ? `, ${user.name || user.id}` : ""}!</h2>
                     {user && <span className="co-secondary">{user.type}</span>}
                 </div>
 
@@ -48,7 +48,7 @@ function Wallet({ onBack }) {
                         <h3>Wallet Balance</h3>
                         <strong>₱{wallet.balance.toFixed(2)}</strong>
                     </div>
-                    <button className="co-primary" onClick={() => { setMsg(""); setTopUp(true); }}>TOP UP</button>
+                    <button id="btn-top-up" className="co-primary" onClick={() => { setMsg(""); setTopUp(true); }}>TOP UP</button>
                 </div>
                 {msg && <p role="status"><strong>{msg}</strong></p>}
 
@@ -68,7 +68,7 @@ function Wallet({ onBack }) {
                     {REWARDS.map((r) => (
                         <div className="wl-card wl-reward" key={r.name}>
                             <span>{r.name}<br />{r.pts} pts</span>
-                            <button className="co-primary" disabled={wallet.points < r.pts} onClick={() => redeem(r)}>REDEEM</button>
+                            <button id={`btn-redeem-${slug(r.name)}`} className="co-primary" disabled={wallet.points < r.pts} onClick={() => redeem(r)}>REDEEM</button>
                         </div>
                     ))}
                 </div>

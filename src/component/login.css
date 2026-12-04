@@ -55,6 +55,27 @@
     margin-bottom: 18px;
 }
 
+/* NUMERIC KEYPAD */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.keypad button {
+    min-height: 55px;
+    border: 1px solid #777;
+    border-radius: 14px;
+    background-color: #FAF4EA;
+    color: #49352B;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.keypad button:hover { background-color: #F3DDC8; }
+.keypad button:active { background-color: #D46911; color: white; }
+
 /* LOGIN BUTTON */
 .login-button {
     width: 100%;
@@ -92,4 +113,6 @@
 
 @media (orientation: landscape) and (max-height: 500px) {
     .login-container { margin: 10px auto; padding: 16px; }
+    .keypad { gap: 6px; }
+    .keypad button { min-height: 44px; font-size: 20px; }
 }

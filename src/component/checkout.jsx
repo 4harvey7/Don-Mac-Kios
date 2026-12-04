@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import "./checkout.css";
 import donmacLogo from "../assets/donmac/images-removebg-preview 1.png";
-import { load, save, remove, DEFAULT_WALLET, REWARDS, rewardDiscount } from "./storage.js";
+import { load, save, remove, slug, DEFAULT_WALLET, REWARDS, rewardDiscount } from "./storage.js";
 import ticketIcon from "../assets/figma/icons/icons8-ticket-100.png";
 import walletIcon from "../assets/figma/icons/icons8-wallet-96.png";
 import ewalletIcon from "../assets/figma/icons/icons8-ewallet-64.png";
@@ -170,6 +170,7 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
                         {["GCash", "Maya"].map((name) => (
                             <button
                                 key={name}
+                                id={`btn-ewallet-${slug(name)}`}
                                 className={`co-ewallet ${ewallet === name ? "active" : ""}`}
                                 onClick={() => setEwallet(name)}
                             >
@@ -179,8 +180,9 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
                         ))}
                     </div>
                     <div className="co-row">
-                        <button className="co-secondary" onClick={backToSelect}>BACK</button>
+                        <button id="btn-ewallet-back" className="co-secondary" onClick={backToSelect}>BACK</button>
                         <button
+                            id="btn-show-qr"
                             className="co-primary"
                             onClick={() => { setSecondsLeft(QR_TTL); setStep("qr"); }}
                         >
@@ -204,7 +206,7 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
                         <span className="co-pill">QR Expire in {mmss}</span>
                     </div>
                     <p className="co-small">1. Open {ewallet} &nbsp; 2. Tap Scan QR &nbsp; 3. Confirm payment</p>
-                    <button className="co-secondary" onClick={backToSelect}>CANCEL PAYMENT</button>
+                    <button id="btn-cancel-payment" className="co-secondary" onClick={backToSelect}>CANCEL PAYMENT</button>
                 </div>
             </Shell>
         );
@@ -224,7 +226,7 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
                     <div className="co-secondary co-static">Show this to the cashier</div>
                     <p>Waiting for cashier...</p>
                     <div className="co-dots"><i /><i /><i /></div>
-                    <button className="co-secondary" onClick={backToSelect}>CANCEL PAYMENT</button>
+                    <button id="btn-cancel-payment" className="co-secondary" onClick={backToSelect}>CANCEL PAYMENT</button>
                 </div>
             </Shell>
         );
@@ -238,7 +240,7 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
                     <div className="co-illustration co-big"><img src={cardIcon} alt="" className="ico" /></div>
                     <p className="co-strong">Total to pay: {peso(total)}</p>
                     <p>VISA, MasterCard, Debit</p>
-                    <button className="co-secondary" onClick={backToSelect}>CANCEL PAYMENT</button>
+                    <button id="btn-cancel-payment" className="co-secondary" onClick={backToSelect}>CANCEL PAYMENT</button>
                 </div>
             </Shell>
         );
@@ -302,6 +304,7 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
                         <p>New Wallet Balance : <strong>{peso(wallet.balance)}</strong></p>
                     </div>
                     <button
+                        id="btn-new-order"
                         className="co-primary co-wide"
                         onClick={() => { remove("cart"); onNewOrder(); }}
                     >
@@ -344,6 +347,7 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
                     {METHODS.map((m) => (
                         <button
                             key={m.id}
+                            id={`btn-method-${m.id}`}
                             className={`co-method ${method === m.id ? "active" : ""}`}
                             onClick={() => setMethod(m.id)}
                         >
@@ -360,10 +364,10 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
                         <div className="co-method">
                             <span className="co-method-icon"><img src={ticketIcon} alt="" className="ico" /></span>
                             <span className="co-method-label">{reward.name} applied</span>
-                            <button type="button" className="co-link" onClick={() => setReward(null)}>Remove</button>
+                            <button id="btn-remove-reward" type="button" className="co-link" onClick={() => setReward(null)}>Remove</button>
                         </div>
                     ) : (
-                        <button type="button" className="co-method" onClick={() => setPicking("")}>
+                        <button id="btn-open-rewards" type="button" className="co-method" onClick={() => setPicking("")}>
                             <span className="co-method-icon"><img src={ticketIcon} alt="" className="ico" /></span>
                             <span className="co-method-label">Have a reward ?</span>
                             <span className="co-link">APPLY REWARD</span>
@@ -372,11 +376,11 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
 
                     {free && <p className="co-note">Your reward covers the whole order. No payment needed.</p>}
 
-                    <button className="co-primary" disabled={cart.length === 0} onClick={handlePlaceOrder}>
+                    <button id="btn-place-order" className="co-primary" disabled={cart.length === 0} onClick={handlePlaceOrder}>
                         {free ? "CONFIRM FREE ORDER →" : "CONFIRM & PLACE ORDER →"}
                     </button>
-                    <button className="co-secondary" onClick={onBack}>← BACK TO MENU</button>
-                    <button className="co-secondary" onClick={() => window.confirm("Cancel this order?") && onCancel()}>
+                    <button id="btn-back-to-menu" className="co-secondary" onClick={onBack}>← BACK TO MENU</button>
+                    <button id="btn-checkout-cancel-order" className="co-secondary" onClick={() => window.confirm("Cancel this order?") && onCancel()}>
                         X CANCEL ORDER
                     </button>
                 </section>
@@ -389,6 +393,7 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
                         {REWARDS.map((r) => (
                             <button
                                 key={r.name}
+                                id={`btn-reward-${slug(r.name)}`}
                                 className={`co-method ${picking === r.name ? "active" : ""}`}
                                 disabled={!!reason(r)}
                                 onClick={() => setPicking(r.name)}
@@ -402,8 +407,9 @@ function Checkout({ cart, onCancel, onBack, onNewOrder }) {
                         ))}
                         <h3>New Total: {peso(subtotal - (pickedReward && !reason(pickedReward) ? rewardDiscount(pickedReward, cart, subtotal) : 0))}</h3>
                         <div className="co-row">
-                            <button className="co-secondary" onClick={() => setPicking(null)}>CANCEL</button>
+                            <button id="btn-reward-cancel" className="co-secondary" onClick={() => setPicking(null)}>CANCEL</button>
                             <button
+                                id="btn-reward-apply"
                                 className="co-primary"
                                 disabled={!pickedReward || !!reason(pickedReward)}
                                 onClick={() => { if (!reason(pickedReward)) setReward(pickedReward); setPicking(null); }}

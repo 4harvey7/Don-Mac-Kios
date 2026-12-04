@@ -99,15 +99,15 @@ function TopUp({ wallet, onDone, onCancel }) {
                 <p className="co-strong">Top up Amount: {peso(amount)}</p>
                 <div className="co-ewallets">
                     {["GCash", "Maya"].map((name) => (
-                        <button key={name} className={`co-ewallet ${ewallet === name ? "active" : ""}`} onClick={() => setEwallet(name)}>
+                        <button key={name} id={`btn-topup-ewallet-${name.toLowerCase()}`} className={`co-ewallet ${ewallet === name ? "active" : ""}`} onClick={() => setEwallet(name)}>
                             <img src={name === "GCash" ? gcashIcon : mayaIcon} alt="" className="ico" />
                             {name}
                         </button>
                     ))}
                 </div>
                 <div className="co-row">
-                    <button className="co-secondary" onClick={backToAmount}>BACK</button>
-                    <button className="co-primary" onClick={() => { setSecondsLeft(QR_TTL); setStep("qr"); }}>GENERATE QR</button>
+                    <button id="btn-topup-back" className="co-secondary" onClick={backToAmount}>BACK</button>
+                    <button id="btn-generate-qr" className="co-primary" onClick={() => { setSecondsLeft(QR_TTL); setStep("qr"); }}>GENERATE QR</button>
                 </div>
             </>
         );
@@ -119,7 +119,7 @@ function TopUp({ wallet, onDone, onCancel }) {
                 <p className="co-strong">Top up amount: {peso(amount)}</p>
                 <div className="co-row"><span className="co-pill">QR Expire in {mmss}</span></div>
                 <p className="co-small">1. Open {ewallet} &nbsp; 2. Tap Scan QR &nbsp; 3. Confirm payment</p>
-                <button className="co-secondary" onClick={backToAmount}>CANCEL PAYMENT</button>
+                <button id="btn-topup-cancel-payment" className="co-secondary" onClick={backToAmount}>CANCEL PAYMENT</button>
             </>
         );
     } else if (step === "counter") {
@@ -135,7 +135,7 @@ function TopUp({ wallet, onDone, onCancel }) {
                 <div className="co-secondary co-static">Show this code to the cashier</div>
                 <p>Waiting for cashier...</p>
                 <div className="co-dots"><i /><i /><i /></div>
-                <button className="co-secondary" onClick={backToAmount}>CANCEL PAYMENT</button>
+                <button id="btn-topup-cancel-payment" className="co-secondary" onClick={backToAmount}>CANCEL PAYMENT</button>
             </>
         );
     } else if (step === "received") {
@@ -159,7 +159,7 @@ function TopUp({ wallet, onDone, onCancel }) {
                     <p className="co-strong">New Balance: {peso(result.next)}</p>
                     <p>+{result.earned} points earned</p>
                 </div>
-                <button className="co-primary" onClick={() => onDone(`Top up of ${peso(amount)} successful!`)}>DONE</button>
+                <button id="btn-topup-done" className="co-primary" onClick={() => onDone(`Top up of ${peso(amount)} successful!`)}>DONE</button>
             </>
         );
     } else {
@@ -169,15 +169,15 @@ function TopUp({ wallet, onDone, onCancel }) {
                 <p>Current Balance: {peso(wallet.balance)}</p>
                 <div className="tu-amounts">
                     {AMOUNTS.map((a) => (
-                        <button key={a} className={amount === a ? "co-primary" : "co-secondary"} onClick={() => setAmount(a)}>₱{a}</button>
+                        <button key={a} id={`btn-amount-${a}`} className={amount === a ? "co-primary" : "co-secondary"} onClick={() => setAmount(a)}>₱{a}</button>
                     ))}
                 </div>
                 <p className="co-small">Valid Points - {pointsFor(amount)} pts</p>
-                <button className="co-primary" onClick={() => start(false)}>PAY WITH GCASH/MAYA</button>
-                <button className="co-secondary" onClick={() => start(true)}>
+                <button id="btn-topup-pay-ewallet" className="co-primary" onClick={() => start(false)}>PAY WITH GCASH/MAYA</button>
+                <button id="btn-topup-pay-cash" className="co-secondary" onClick={() => start(true)}>
                     <img src={cashIcon} alt="" className="ico" /> PAY AT COUNTER (CASH)
                 </button>
-                <button className="co-secondary" onClick={onCancel}>CANCEL</button>
+                <button id="btn-topup-cancel" className="co-secondary" onClick={onCancel}>CANCEL</button>
             </>
         );
     }

@@ -25,15 +25,15 @@ test("load survives corrupted JSON and wrong shapes", () => {
 
 test("signUp validates, rejects duplicates and never stores the plain password", async () => {
     mem.clear();
-    const ok = { id: " 123 ", name: "Ana", password: "secret", confirm: "secret" };
-    assert.equal(await signUp({ ...ok, name: "" }), "Please fill in all fields.");
-    assert.equal(await signUp({ ...ok, id: "12a" }), "ID number must contain digits only.");
+    const ok = { id: " 123 ", password: "secret", confirm: "secret" };
+    assert.equal(await signUp({ ...ok, password: "" }), "Please fill in all fields.");
+    assert.equal(await signUp({ ...ok, id: "12a" }), "Student number must contain digits only.");
     assert.equal(await signUp({ ...ok, confirm: "nope" }), "Passwords do not match.");
     assert.equal(await signUp(ok), null);
-    assert.equal(await signUp(ok), "That ID number is already registered.");
+    assert.equal(await signUp(ok), "That student number is already registered.");
 
     const user = loadUsers()["123"];
-    assert.equal(user.name, "Ana");
+    assert.equal(user.name, undefined);
     assert.ok(!mem.get("users").includes("secret"));
     assert.equal(await hashPassword("secret", user.salt), user.hash);
     assert.notEqual(await hashPassword("wrong", user.salt), user.hash);
@@ -41,8 +41,8 @@ test("signUp validates, rejects duplicates and never stores the plain password",
 
 test("verifyLogin needs the right ID and password", async () => {
     mem.clear();
-    await signUp({ id: "7", name: "Bo", password: "pw", confirm: "pw" });
-    assert.equal((await verifyLogin(" 7 ", "pw")).name, "Bo");
+    await signUp({ id: "7", password: "pw", confirm: "pw" });
+    assert.equal(Boolean(await verifyLogin(" 7 ", "pw")), true);
     assert.equal(await verifyLogin("7", "bad"), null);
     assert.equal(await verifyLogin("7", ""), null);
     assert.equal(await verifyLogin("8", "pw"), null);
