@@ -41,9 +41,9 @@ body {
 }
 
 .homepage .headers img {
-    width: clamp(90px, 12vh, 150px);
+    width: clamp(56px, 11vh, 150px);
     height: auto;
-    margin-bottom: 10px;
+    margin-bottom: clamp(0px, 1vh, 10px);
 }
 
 .homepage .line {
@@ -51,12 +51,12 @@ body {
     border: none;
     height: 3px;
     background-color: #49352B;
-    margin: 10px auto 15px;
+    margin: clamp(4px, 1vh, 10px) auto clamp(6px, 1.6vh, 15px);
 }
 
 .homepage h1 {
     font-size: clamp(22px, 4vh, 36px);
-    margin: 0 0 15px;
+    margin: 0 0 clamp(4px, 1.5vh, 15px);
 }
 
 .homepage h2 {
@@ -134,5 +134,5 @@ body {
     .homepage .line { margin: 4px auto 8px; }
     .homepage h1 { font-size: 20px; margin-bottom: 4px; }
     .homepage h2 { font-size: 14px; }
-    .main-products { flex: none; height: 55dvh; }
+    .main-products { min-height: 110px; } /* image shrinks so Order Now stays on screen */
 }

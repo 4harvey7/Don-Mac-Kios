@@ -4,10 +4,10 @@
     width: 420px;
     max-width: 95%;
     background-color: #FFFFFF;
-    padding: 25px;
+    padding: clamp(14px, 2.5vh, 25px);
     border-radius: 15px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
-    margin: 20px auto;
+    margin: clamp(8px, 2vh, 20px) auto;
     flex-shrink: 0;
     color: #49352B;
 }
@@ -18,7 +18,7 @@
 }
 
 .cap-icon {
-    font-size: 35px;
+    font-size: clamp(26px, 4vh, 35px);
     margin-bottom: 5px;
 }
 
@@ -40,7 +40,7 @@
     display: block;
     font-size: 14px;
     font-weight: bold;
-    margin: 10px 0;
+    margin: clamp(4px, 1vh, 10px) 0;
 }
 
 .login-container input {
@@ -52,18 +52,18 @@
     padding: 8px;
     font-size: 18px;
     text-align: center;
-    margin-bottom: 18px;
+    margin-bottom: clamp(6px, 1.6vh, 18px);
 }
 
 /* NUMERIC KEYPAD */
 .keypad {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: clamp(6px, 1.2vh, 12px);
 }
 
 .keypad button {
-    min-height: 55px;
+    min-height: clamp(44px, 5.5vh, 55px);
     border: 1px solid #777;
     border-radius: 14px;
     background-color: #FAF4EA;
@@ -80,7 +80,7 @@
 .login-button {
     width: 100%;
     min-height: 44px;
-    margin-top: 13px;
+    margin-top: clamp(8px, 1.4vh, 13px);
     border: 1px solid #000;
     border-radius: 20px;
     background-color: #D46911;
@@ -100,7 +100,7 @@
 .login-back {
     width: 100%;
     min-height: 44px;
-    margin-top: 10px;
+    margin-top: clamp(6px, 1vh, 10px);
     border: 1px solid #D46911;
     border-radius: 20px;
     background-color: #FDF3E7;
@@ -110,6 +110,15 @@
 }
 
 .login-back:hover { background-color: #F3DDC8; }
+
+/* LANDSCAPE: fields and buttons on the left, keypad on the right, so the whole form fits without scrolling */
+@media (orientation: landscape) and (min-width: 700px) {
+    .login-container { width: min(92%, 820px); }
+    .login-panel { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-items: start; }
+    .login-panel > * { grid-column: 1; }
+    .login-panel > .keypad { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+    .login-panel > .login-back { grid-column: 2; } /* sign-up / back sit under the keypad */
+}
 
 @media (orientation: landscape) and (max-height: 500px) {
     .login-container { margin: 10px auto; padding: 16px; }

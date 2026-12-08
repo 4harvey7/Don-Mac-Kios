@@ -5,6 +5,7 @@ run_all opens one Edge window, runs every case from a clean app state, and write
 into scripts/report/test-execution-report.xlsx. The helpers below (click, type_in, see, ...)
 also record each action as a numbered 'Test Step' and each typed value as 'Test Data'.
 """
+import ctypes
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -21,7 +22,24 @@ from update_report import write_module  # noqa: E402
 sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252 and crash on ₱ / ←
 
 URL = "http://localhost:5173/"
-VIEWPORT = {"width": 539, "height": 1285, "pixelRatio": 1}
+PORTRAIT = {"width": 539, "height": 1285, "pixelRatio": 1}  # the kiosk, same as DevTools "Responsive 539 x 1285"
+
+
+def pick_viewport():
+    """Screenshots follow this computer's screen: a portrait screen gets the 539 x 1285 kiosk view,
+    a landscape screen gets its own size (e.g. 1536 x 864). Add `portrait` or `landscape` to the command to force one."""
+    forced = next((a for a in sys.argv[1:] if a in ("portrait", "landscape")), None)
+    try:
+        user32 = ctypes.windll.user32
+        w, h = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)  # in CSS px: Windows display scaling already applied
+    except (AttributeError, OSError):  # not Windows: assume a portrait kiosk
+        w, h = PORTRAIT["width"], PORTRAIT["height"]
+    if forced == "portrait" or (forced is None and h >= w):
+        return PORTRAIT
+    return {"width": max(w, h), "height": min(w, h), "pixelRatio": 1}
+
+
+VIEWPORT = pick_viewport()
 STUDENT = {"type": "CTU Student", "id": "20231234"}  # a saved session; the app opens on the order screen
 DEFAULT_WALLET = {"balance": 250, "points": 120, "stamps": 14, "history": []}  # same as storage.js
 
@@ -54,7 +72,8 @@ def name_of(element, id):
 # ---------- browser / app state ----------
 
 def open_browser():
-    # Kiosk-size portrait view, same as DevTools "Responsive 539 x 1285"; screenshots come out at exactly this size.
+    # Emulated screen of VIEWPORT size (portrait kiosk or landscape, see pick_viewport); screenshots come out at exactly this size.
+    print(f"Screenshots: {VIEWPORT['width']} x {VIEWPORT['height']} ({'portrait' if VIEWPORT is PORTRAIT else 'landscape'})")
     options = webdriver.EdgeOptions()
     options.add_experimental_option("mobileEmulation", {"deviceMetrics": VIEWPORT})
     return webdriver.Edge(options=options)  # Selenium 4.6+ downloads msedgedriver by itself

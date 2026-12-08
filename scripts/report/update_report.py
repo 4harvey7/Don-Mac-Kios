@@ -12,6 +12,7 @@ from pathlib import Path
 from openpyxl import Workbook, load_workbook
 from openpyxl.drawing.image import Image
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.hyperlink import Hyperlink
 
 REPORT = Path(__file__).with_name("test-execution-report.xlsx")
@@ -36,8 +37,10 @@ SUMMARY_COLS = [("Test Scenario ID", 13.3), ("Test Scenario Description", 31.9),
 DETAIL_HEADER_ROW = 7
 DETAIL_COLS = [("Test Steps", 42), ("Pre-conditions", 22), ("Test Data", 26.7), ("Post Conditions", 28),
                ("Expected Result", 28), ("Actual Result", 13)]
-EVIDENCE_COLS = "G", "K"  # screenshot box, about as wide as the scaled screenshot
-EVIDENCE_SCALE = 0.5  # the 539 x 1285 kiosk screenshot is shown at 50%, like DevTools' 50% zoom
+EVIDENCE_COL = "G"  # screenshot box starts here and is widened to fit the picture
+EVIDENCE_SCALE = 0.5  # the 539 x 1285 portrait kiosk screenshot is shown at 50%, like DevTools' 50% zoom
+EVIDENCE_MAX_W = 640  # px; wider (landscape) screenshots are shrunk to this width
+DEFAULT_COL_PX = 64  # Excel's default column width (8.43 chars)
 STEP_ROW_PT = 32
 
 
@@ -75,7 +78,13 @@ def write_case_sheet(ws, module, r):
         col = "ABCDEF"[i]
         cell(ws, f"{col}{DETAIL_HEADER_ROW}", name, head=True, center=True)
         ws.column_dimensions[col].width = width
-    merged(ws, f"G{DETAIL_HEADER_ROW}", f"J{DETAIL_HEADER_ROW}", "Attached Evidence of Actual Result", head=True, center=True)
+    img, last_col = None, "K"
+    if r["png"]:
+        img = Image(BytesIO(r["png"]))  # full-resolution picture, displayed smaller
+        scale = min(EVIDENCE_SCALE, EVIDENCE_MAX_W / img.width)
+        img.width, img.height = round(img.width * scale), round(img.height * scale)
+        last_col = get_column_letter(6 + -(-(img.width + 10) // DEFAULT_COL_PX))  # G + enough columns for the picture
+    merged(ws, f"{EVIDENCE_COL}{DETAIL_HEADER_ROW}", f"{last_col}{DETAIL_HEADER_ROW}", "Attached Evidence of Actual Result", head=True, center=True)
 
     first = DETAIL_HEADER_ROW + 1
     last = first + max(len(r["steps"]), 1) - 1
@@ -88,14 +97,12 @@ def write_case_sheet(ws, module, r):
         merged(ws, f"{col}{first}", f"{col}{last}", value)
 
     end = last
-    if r["png"]:
-        img = Image(BytesIO(r["png"]))  # full-resolution picture, displayed smaller
-        img.width, img.height = round(img.width * EVIDENCE_SCALE), round(img.height * EVIDENCE_SCALE)
-        ws.add_image(img, f"{EVIDENCE_COLS[0]}{first}")
+    if img:
+        ws.add_image(img, f"{EVIDENCE_COL}{first}")
         # grow the evidence box below the steps until the picture fits (step rows 32pt, others 20 px)
         uncovered = img.height + 10 - (last - first + 1) * STEP_ROW_PT * 4 / 3
         end += max(0, -(-int(uncovered) // 20))
-    merged(ws, f"{EVIDENCE_COLS[0]}{first}", f"{EVIDENCE_COLS[1]}{end}", None)
+    merged(ws, f"{EVIDENCE_COL}{first}", f"{last_col}{end}", None)
 
 
 def write_module(ts, module, scenario, results, path=REPORT):
@@ -157,4 +164,17 @@ if __name__ == "__main__":  # self-check: python update_report.py
     assert wb.sheetnames == ["Test Execution Result-Mod A", "TC-A01", "Test Execution Result-Mod B", "TC-B01"], wb.sheetnames
     assert wb["TC-A01"]["B5"].value == "Fail" and wb["TC-A01"]["A9"].value == "2. Click OK"
     assert wb["Test Execution Result-Mod A"]["H6"].hyperlink.location == "'TC-A01'!A1"
+
+    from PIL import Image as Picture  # evidence box fits a portrait (50%) and a landscape (640 px wide) screenshot
+
+    def png(w, h):
+        out = BytesIO()
+        Picture.new("RGB", (w, h)).save(out, "PNG")
+        return out.getvalue()
+
+    write_module("TS003", "Mod C", "s", [dict(result("TC-C01", "Pass"), png=png(539, 1285)),
+                                         dict(result("TC-C02", "Pass"), png=png(1536, 864))], path=tmp)
+    wb = load_workbook(tmp)
+    boxes = {tc: {str(m) for m in wb[tc].merged_cells.ranges} for tc in ("TC-C01", "TC-C02")}
+    assert "G7:K7" in boxes["TC-C01"] and "G7:Q7" in boxes["TC-C02"], boxes
     print("update_report OK")
